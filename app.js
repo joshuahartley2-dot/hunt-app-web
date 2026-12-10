@@ -22,8 +22,20 @@ function img(p){ const i=document.createElement('img'); i.className='piece'; i.s
 function pbtn(p,label,action,hit){
   const b=document.createElement('button'); b.className='pb'; b.setAttribute('aria-label',label); place(b,p.x,p.y,p.w,p.h);
   const i=document.createElement('img'); i.src=url(p.name); i.alt=''; i.draggable=false; b.appendChild(i);
-  if(hit){ b.style.clipPath='polygon('+hit.map(q=>(q[0]*100).toFixed(2)+'% '+(q[1]*100).toFixed(2)+'%').join(',')+')'; }
-  b.addEventListener('click',action); stage.appendChild(b); return b;
+  b.addEventListener('click',action); stage.appendChild(b);
+  if(hit){
+    // The outline only limits the tap area (SwiftUI .contentShape); it must not clip the picture.
+    // An invisible sibling on top carries the clipped tap area; the piece itself is drawn whole.
+    b.style.pointerEvents='none'; b.removeAttribute('aria-label'); b.setAttribute('aria-hidden','true'); b.tabIndex=-1;
+    const h=document.createElement('button'); h.className='pb hitlayer'; h.setAttribute('aria-label',label);
+    place(h,p.x,p.y,p.w,p.h);
+    h.style.clipPath='polygon('+hit.map(q=>(q[0]*100).toFixed(2)+'% '+(q[1]*100).toFixed(2)+'%').join(',')+')';
+    h.addEventListener('click',action);
+    h.addEventListener('pointerdown',()=>b.classList.add('pressed'));
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>h.addEventListener(ev,()=>b.classList.remove('pressed')));
+    stage.appendChild(h);
+  }
+  return b;
 }
 function spot(r,label,action){
   const b=document.createElement('button'); b.className='tap'; b.setAttribute('aria-label',label); place(b,r[0],r[1],r[2],r[3]);
@@ -130,13 +142,39 @@ const VIEWS={
     backBtn();
   }
 };
-// ---------- fit to screen (FigmaScreen) ----------
+// ---------- fit to screen ----------
+// Standalone (Home Screen): fill the real screen, as the SwiftUI app does.
+// Browser (Safari with toolbars, desktop): show the app inside a 393 x 852 iPhone screen
+// with rounded corners, centred on a dark surround.
+const PHONE_W=393, PHONE_H=852, BEZEL=9;
+function isStandalone(){
+  return (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone===true;
+}
 function fit(){
   const W=window.innerWidth,H=window.innerHeight;
-  const s=Math.min(W/402,H/874);
-  stage.style.transform='translate('+((W-402*s)/2)+'px,'+((H-874*s)/2)+'px) scale('+s+')';
+  const phone=document.getElementById('phone'), vp=document.getElementById('viewport');
+  const phoneShaped=Math.abs((W/H)/(PHONE_W/PHONE_H)-1)<0.02;   // viewport already has iPhone proportions
+  if(isStandalone()||phoneShaped){
+    document.body.classList.remove('framed');
+    phone.style.cssText=''; vp.style.cssText='';
+    const s=Math.min(W/402,H/874);
+    stage.style.transform='translate('+((W-402*s)/2)+'px,'+((H-874*s)/2)+'px) scale('+s+')';
+    return;
+  }
+  document.body.classList.add('framed');
+  const k=Math.min((W-16)/(PHONE_W+2*BEZEL),(H-16)/(PHONE_H+2*BEZEL));
+  const pw=(PHONE_W+2*BEZEL)*k, ph=(PHONE_H+2*BEZEL)*k;
+  phone.style.left=((W-pw)/2)+'px'; phone.style.top=((H-ph)/2)+'px';
+  phone.style.width=pw+'px'; phone.style.height=ph+'px';
+  phone.style.padding=(BEZEL*k)+'px';
+  phone.style.borderRadius=((55+BEZEL)*k)+'px';
+  vp.style.borderRadius=(55*k)+'px';
+  const s=Math.min(PHONE_W*k/402,PHONE_H*k/874);   // the 402 x 874 design fitted inside the phone screen
+  const sw=402*s, sh=874*s;
+  stage.style.transform='translate('+((PHONE_W*k-sw)/2)+'px,'+((PHONE_H*k-sh)/2)+'px) scale('+s+')';
 }
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>setTimeout(fit,100));
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 fit();
 // ---------- left-edge swipe = back (extra) ----------
 let sw=null;
@@ -159,6 +197,10 @@ if(document.fonts&&document.fonts.load){document.fonts.load('400 20px Inter');do
 window.addEventListener('load',()=>setTimeout(()=>{
   const seen=new Set();Object.values(LAYOUT).forEach(a=>a.forEach(p=>seen.add(p.name)));Object.values(SP).forEach(p=>seen.add(p.name));
   seen.forEach(n=>{const i=new Image();i.src=url(n);});
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){
+    const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadController&&!window.__huntReloaded){window.__huntReloaded=true;location.reload();} });
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  }
 },300));
 })();
