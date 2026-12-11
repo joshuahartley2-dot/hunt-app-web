@@ -28,6 +28,7 @@ body.framed #island{display:block;position:absolute;left:50%;background:#000;bor
 .livemap{position:absolute;background:#114F93;overflow:hidden;isolation:isolate;z-index:0}
 .livemap.leaflet-container{background:#114F93;font:7px/1.3 "Inter",-apple-system,sans-serif;outline:0;touch-action:none;cursor:grab}
 .livemap .leaflet-tile{max-width:none!important;image-rendering:auto}
+.livemap canvas.leaflet-tile{width:257px!important;height:257px!important}   /* 1px overlap hides hairline gaps between tiles */
 .livemap .leaflet-control-attribution{background:rgba(240,219,183,.78);color:#5a4a2e;font-size:7px;line-height:1.35;padding:0 4px;margin:0 12px 29px 0;border-radius:3px 0 0 3px}
 .livemap .leaflet-control-attribution a{color:#5a4a2e;text-decoration:none}
 .livemap .hunt-pin{background:none;border:0;cursor:pointer}
