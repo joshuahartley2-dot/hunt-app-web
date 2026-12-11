@@ -4,7 +4,9 @@ const BLUE='#114F93';
 const stage=document.getElementById('stage');
 // ---------- state (port of AppState.swift) ----------
 const S={screen:'home',history:[],huntShowsList:false,exploreShowsList:false};
+let liveMap=null;
 function render(fade){
+  if(liveMap){liveMap.destroy();liveMap=null;}
   stage.innerHTML='';
   stage.classList.remove('fade');
   VIEWS[S.screen]();
@@ -102,10 +104,8 @@ const VIEWS={
     const P=S.huntShowsList?LAYOUT.gamesScroll:LAYOUT.gamesMap;
     if(S.huntShowsList){ pbtn(P[0],'Find this ticket!',()=>open('huntDetail')); }
     else{
-      img(P[0]);
-      spot([104,237,50,50],'Coin hunt',()=>open('huntDetail'));
-      spot([277,307,50,50],'Photo spot',()=>open('explorePlace'));
-      spot([132,412,50,50],'Trophy hunt',()=>open('huntDetail'));
+      liveMap=HuntMap.create('hunt',stage,open);       // live OpenStreetMap under the torn-paper frame
+      img({...P[0],name:'NMapFrame'});
     }
     backBtn();
     img(P[1]);
@@ -118,8 +118,8 @@ const VIEWS={
     const P=S.exploreShowsList?LAYOUT.exploreScroll:LAYOUT.exploreMap;
     if(S.exploreShowsList){ pbtn(P[0],'Lake Tiorati',()=>open('explorePlace')); }
     else{
-      img(P[0]);
-      [[116,240],[304,290],[194,398],[92,484],[309,504]].forEach(c=>spot([c[0]-30,c[1]-28,60,72],'Photo spot',()=>open('explorePlace')));
+      liveMap=HuntMap.create('explore',stage,open);
+      img({...P[0],name:'NMapFrame'});
     }
     backBtn();
     pbtn(P[1],'Hunt',()=>{S.huntShowsList=S.exploreShowsList;switchTab('hunt');});
@@ -178,12 +178,13 @@ if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 fit();
 // ---------- left-edge swipe = back (extra) ----------
 let sw=null;
-document.addEventListener('touchstart',e=>{const t=e.touches[0];sw=(t.clientX<=24)?{x:t.clientX,y:t.clientY}:null;},{passive:true});
+const onMap=e=>!!(e.target&&e.target.closest&&e.target.closest('.livemap'));
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sw=(t.clientX<=24&&!onMap(e))?{x:t.clientX,y:t.clientY}:null;},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!sw)return;const t=e.changedTouches[0];const dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;
   if(dx>60&&Math.abs(dy)<Math.abs(dx)*1.5&&S.screen!=='home')back();
 },{passive:true});
-document.addEventListener('touchmove',e=>{ if(e.touches.length>1)e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1&&!onMap(e))e.preventDefault(); },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // ---------- launch ----------
@@ -195,7 +196,7 @@ window.__hunt={state:S};
 // warm the cache so later screens never flash
 if(document.fonts&&document.fonts.load){document.fonts.load('400 20px Inter');document.fonts.load('700 20px Inter');}
 window.addEventListener('load',()=>setTimeout(()=>{
-  const seen=new Set();Object.values(LAYOUT).forEach(a=>a.forEach(p=>seen.add(p.name)));Object.values(SP).forEach(p=>seen.add(p.name));
+  const seen=new Set();Object.values(LAYOUT).forEach(a=>a.forEach(p=>seen.add(p.name)));seen.delete('NGamesMap0');seen.delete('NExploreMap0');seen.add('NMapFrame');Object.values(SP).forEach(p=>seen.add(p.name));
   seen.forEach(n=>{const i=new Image();i.src=url(n);});
   if('serviceWorker' in navigator){
     const hadController=!!navigator.serviceWorker.controller;
