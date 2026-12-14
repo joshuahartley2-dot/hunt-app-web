@@ -3,20 +3,23 @@
 const BLUE='#114F93';
 const stage=document.getElementById('stage');
 // ---------- state (port of AppState.swift) ----------
-const S={screen:'home',history:[],huntShowsList:false,exploreShowsList:false};
-let liveMap=null;
+const S={screen:'home',history:[],phist:[],p:{},huntShowsList:false,exploreShowsList:false};
+let liveMap=null, leaveFns=[], rid=0;
 function render(fade){
   if(liveMap){liveMap.destroy();liveMap=null;}
+  leaveFns.splice(0).forEach(f=>{try{f();}catch(e){}});
+  rid++;
   stage.innerHTML='';
   stage.classList.remove('fade');
   VIEWS[S.screen]();
   if(fade){void stage.offsetWidth;stage.classList.add('fade');}
 }
-function open(next){ if(next===S.screen)return; S.history.push(S.screen); S.screen=next; render(true); }
+function open(next,p){ if(next===S.screen&&!p)return; S.history.push(S.screen); S.phist.push(S.p); if(p)S.p=Object.assign({},S.p,p); S.screen=next; render(true); }
+function replace(next,p){ if(p)S.p=Object.assign({},S.p,p); S.screen=next; render(true); }
 function switchTab(next){ S.screen=next; render(true); }
-function back(){ const prev=S.history.pop(); S.screen=prev||'home'; render(true); }
-function resetTo(t){ S.history=t==='home'?[]:['home']; S.screen=t; render(true); }
-function goHome(){ S.huntShowsList=false; S.exploreShowsList=false; S.history=[]; S.screen='home'; render(true); }
+function back(){ const prev=S.history.pop(); if(S.phist.length)S.p=S.phist.pop(); S.screen=prev||'home'; render(true); }
+function resetTo(t){ S.history=t==='home'?[]:['home']; S.phist=S.history.map(()=>({})); S.screen=t; render(true); }
+function goHome(){ S.huntShowsList=false; S.exploreShowsList=false; S.history=[]; S.phist=[]; S.screen='home'; render(true); }
 // ---------- element helpers ----------
 const url=n=>'img/'+n+'.webp';
 function place(el,x,y,w,h){ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=w+'px'; el.style.height=h+'px'; }
@@ -113,6 +116,7 @@ const VIEWS={
     pbtn(P[3],'Post a Hunt',()=>open('postHunt'));
     pbtn(P[4],'Nearest hunt',()=>open('huntDetail'));
     pbtn(P[5],S.huntShowsList?'Show map':'Show scroll',()=>{S.huntShowsList=!S.huntShowsList;render(false);});
+    if(window.HuntEvent) HuntEvent.tile(290.5,50.33,104.5,56.67,'Event','ticket',()=>open('event'));
   },
   explore(){
     const P=S.exploreShowsList?LAYOUT.exploreScroll:LAYOUT.exploreMap;
@@ -142,6 +146,11 @@ const VIEWS={
     backBtn();
   }
 };
+// ---------- Event mode (event.js) ----------
+if(window.HuntEvent){
+  Object.assign(VIEWS,HuntEvent.install({S,open,back,replace,backBtn:()=>backBtn(),get stage(){return stage;},
+    rerender:()=>render(false),onLeave:f=>leaveFns.push(f),alive:()=>{const r=rid;return ()=>r===rid;}}));
+}
 // ---------- fit to screen ----------
 // Standalone (Home Screen): fill the real screen, as the SwiftUI app does.
 // Browser (Safari with toolbars, desktop): show the app inside a 393 x 852 iPhone screen
@@ -189,8 +198,10 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // ---------- launch ----------
 const q=new URLSearchParams(location.search).get('s');
-const MAP={settings:'settings',profile:'profile',social:'social',achievements:'achievements',hunt:'hunt',games:'hunt',challenge:'challenge',explore:'explore',shop:'shop',friends:'friends',messages:'messages',chat:'chat',huntDetail:'huntDetail',huntActive:'huntActive',postHunt:'postHunt',reviewHunt:'reviewHunt',explorePlace:'explorePlace',huntScroll:'hunt',exploreScroll:'explore'};
-if(q&&MAP[q]){ S.screen=MAP[q]; S.history=['home']; if(q==='huntScroll')S.huntShowsList=true; if(q==='exploreScroll')S.exploreShowsList=true; }
+const MAP={event:'event',settings:'settings',profile:'profile',social:'social',achievements:'achievements',hunt:'hunt',games:'hunt',challenge:'challenge',explore:'explore',shop:'shop',friends:'friends',messages:'messages',chat:'chat',huntDetail:'huntDetail',huntActive:'huntActive',postHunt:'postHunt',reviewHunt:'reviewHunt',explorePlace:'explorePlace',huntScroll:'hunt',exploreScroll:'explore'};
+const jq=new URLSearchParams(location.search).get('join');
+if(jq&&VIEWS.evJoin){ S.screen='evJoin'; S.history=['home','hunt','event']; S.phist=[{},{},{}]; S.p={code:jq.toUpperCase()}; history.replaceState(null,'',location.pathname); }
+else if(q&&MAP[q]){ S.screen=MAP[q]; S.history=['home']; if(q==='huntScroll')S.huntShowsList=true; if(q==='exploreScroll')S.exploreShowsList=true; }
 render(false);
 window.__hunt={state:S};
 // warm the cache so later screens never flash

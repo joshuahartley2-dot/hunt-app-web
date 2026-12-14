@@ -106,5 +106,15 @@ function create(kind,stage,go){
     map.remove(); box.remove();
   }};
 }
-window.HuntMap={create};
+// plain themed map (used by Event mode)
+function base(el,center,zoom){
+  const map=L.map(el,{zoomControl:false,attributionControl:false,minZoom:10,maxZoom:18,bounceAtZoomLimits:false,keyboard:false,boxZoom:false});
+  map.setView(center||FALLBACK,zoom||15,{animate:false});
+  const T=themedLayer();
+  new T('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:19,tileSize:256,crossOrigin:'anonymous',keepBuffer:3,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+  L.control.attribution({prefix:false,position:'bottomright'}).addTo(map);
+  return map;
+}
+window.HuntMap={create,base,geo:()=>geo};
 })();

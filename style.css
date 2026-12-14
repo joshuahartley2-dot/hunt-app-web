@@ -39,3 +39,82 @@ body.framed #island{display:block;position:absolute;left:50%;background:#000;bor
 .livemap .you-here i::before{content:"";position:absolute;left:4px;top:4px;width:14px;height:14px;border-radius:50%;background:#C9A15A;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4);box-sizing:border-box;z-index:2}
 .livemap .you-here i::after{content:"";position:absolute;left:-6px;top:-6px;width:34px;height:34px;border-radius:50%;background:rgba(201,161,90,.28);animation:pulse 2.4s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1);opacity:0}}
+/* ---------- Event mode ---------- */
+.tp{position:absolute;padding:0;margin:0;border:0;background:none;display:block;appearance:none;-webkit-appearance:none;color:#fff;font-family:"Inter",-apple-system,sans-serif;text-align:left}
+.tp>.tp-svg{position:absolute;left:0;top:0;display:block;pointer-events:none;filter:drop-shadow(0 1px 1.4px rgba(0,0,0,.22))}
+.tp-c{position:absolute;inset:0;padding:18px 22px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tp-center{align-items:center;justify-content:center;text-align:center}
+.tp-btn{cursor:pointer}
+.tp-btn:active .tp-c,.tp-btn:active>.tp-svg{opacity:.85}
+.tp-t,.ev-h,.ev-title,.ev-bigt,.ev-lbl,.ev-sub,.ev-f span,.ev-row-t,.ev-row-s,.ev-code,.ev-statn,.ev-deal,.ev-bizname,.ev-clue,.ev-empty,.ev-coupon,.ev-mapinfo{color:#fff;font-weight:700;text-shadow:0 1px 2.4px rgba(59,36,18,.55)}
+.tp-btn .tp-c{flex-direction:row;gap:10px}
+.tp .ic{flex:none;filter:drop-shadow(0 1px 2px rgba(59,36,18,.5))}
+.ev-title{font-size:28px;line-height:1;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.ev-tile .tp-c{padding:6px 8px}
+.ev-tile-in{display:flex;align-items:center;gap:6px}
+.ev-big .tp-c{gap:18px;flex-direction:column}
+.ev-bigt{font-size:46px;line-height:1.05}
+.ev-badge{width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:5px solid #C9A15A;background:rgba(201,161,90,.28)}
+.ev-badge.silver{border-color:#C0C7CF;background:rgba(192,199,207,.30)}
+.ev-h{font-size:22px;line-height:1.2}
+.ev-sub{font-size:15px;font-weight:700;opacity:.95}
+.ev-lbl{font-size:16px;margin-top:4px}
+.ev-f{display:flex;flex-direction:column;gap:6px}
+.ev-f span{font-size:16px}
+.ev-f input,.ev-f textarea{font:700 18px/1.3 "Inter",-apple-system,sans-serif;color:#fff;background:#D8C6A0;border:2px solid #B89B6C;border-radius:14px;padding:10px 14px;outline:0;-webkit-user-select:text;user-select:text;text-shadow:0 1px 2px rgba(59,36,18,.45);resize:none;width:100%}
+.ev-f input::placeholder,.ev-f textarea::placeholder{color:rgba(255,255,255,.72)}
+.ev-f input:focus,.ev-f textarea:focus{border-color:#C9A15A}
+.ev-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;flex:1}
+.ev-row{display:flex;align-items:center;gap:10px;background:#D8C6A0;border:2px solid #B89B6C;border-radius:14px;padding:10px 12px;font:inherit;color:#fff;text-align:left;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;min-height:52px}
+.ev-row-ic{display:flex}
+.ev-row-t{flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-row-s{font-size:16px;display:flex;align-items:center;gap:4px}
+.ev-rank{width:30px;height:30px;border-radius:50%;background:#C9A15A;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:16px;flex:none}
+.ev-empty{font-size:17px;opacity:.9;padding:8px 2px}
+.ev-chip{font:700 15px "Inter",sans-serif;color:#fff;background:#D8C6A0;border:2px solid #B89B6C;border-radius:999px;padding:7px 12px;cursor:pointer;text-shadow:0 1px 2px rgba(59,36,18,.45)}
+.ev-chip.gold{background:#C9A15A;border-color:#A27C3A}
+.ev-themes{display:flex;gap:16px;justify-content:center}
+.ev-theme{position:relative;width:104px;height:104px;padding:0;border:0;background:none;cursor:pointer}
+.ev-theme .tp-svg{position:absolute;left:0;top:0;filter:drop-shadow(0 1px 1.4px rgba(0,0,0,.22))}
+.ev-theme .tp-c{padding:8px;gap:4px}
+.ev-logo-row{display:flex;align-items:center;gap:14px}
+.ev-logo{width:84px;height:84px;border-radius:16px;border:3px dashed #C0C7CF;background:#D8C6A0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex:none}
+.ev-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.ev-logo.big{border-style:solid;width:96px;height:96px}
+.ev-logo-t{font-weight:700;font-size:18px;color:#fff;text-shadow:0 1px 2.4px rgba(59,36,18,.55)}
+.ev-logo-t span{font-size:14px;opacity:.9}
+.ev-qrrow{display:flex;align-items:center;gap:16px;height:100%}
+.ev-qr{flex:none;border-radius:10px;box-shadow:0 1px 4px rgba(59,36,18,.35)}
+.ev-codebox{display:flex;flex-direction:column;gap:6px}
+.ev-code{font-size:36px;letter-spacing:2px}
+.ev-stat,.ev-prog{display:flex;align-items:center;gap:22px;height:100%;padding-left:10px}
+.ev-prog{padding-left:0}
+.ev-statn{font-size:44px;line-height:1}
+.ev-mapwrap{padding:16px}
+.ev-map{position:relative!important;flex:1;width:100%;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(124,89,53,.55)}
+.ev-mapinfo{font-size:14px;text-align:center}
+.ev-pin{background:none;border:0}
+.ev-pin-d{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.56);border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.35);overflow:hidden;box-sizing:border-box}
+.ev-pin.biz .ev-pin-d{border-color:#C0C7CF;background:#fff}
+.ev-pin.biz .ev-pin-d img{width:100%;height:100%;object-fit:cover}
+.ev-pin.biz .ev-pin-d .ic{stroke:#3B2412}
+.ev-pin.found .ev-pin-d{opacity:.55}
+.ev-ok{position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:#C9A15A;border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.ev-h-c{width:26px;height:26px;border-radius:50%;background:#C9A15A;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
+.ev-h-r{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #C9A15A;box-shadow:0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
+.ev-photo{height:250px;border-radius:14px;border:3px dashed #B89B6C;background:#D8C6A0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;padding:0;cursor:pointer;font:700 17px "Inter",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(59,36,18,.45)}
+.ev-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ev-del{align-self:flex-start;display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;font:700 16px "Inter",sans-serif;color:#fff;cursor:pointer;text-shadow:0 1px 2px rgba(59,36,18,.5)}
+.ev-cluephoto{width:100%;height:300px;object-fit:cover;border-radius:12px;box-shadow:0 1px 4px rgba(59,36,18,.35)}
+.ev-clue{font-size:22px;line-height:1.3}
+.ev-bizhead{display:flex;align-items:center;gap:16px}
+.ev-bizname{font-size:26px}
+.ev-deal{font-size:22px;line-height:1.25}
+.ev-coupon{align-self:center;margin-top:8px;font-size:34px;letter-spacing:3px;padding:12px 22px;border:3px dashed #fff;border-radius:14px;background:rgba(201,161,90,.55)}
+.ev-cstate{text-align:center}
+.ev-toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(59,36,18,.88);color:#fff;font:700 16px "Inter",sans-serif;padding:10px 16px;border-radius:999px;white-space:nowrap;z-index:50;pointer-events:none}
+.ev-scan{position:absolute;inset:0;background:#000;z-index:100}
+.ev-scan video{width:100%;height:100%;object-fit:cover}
+.ev-scan-frame{position:absolute;left:50%;top:45%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:4px solid #C9A15A;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.ev-scan-x{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.5);border:0;display:flex;align-items:center;justify-content:center}
+.ev-scan-t{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 40px);text-align:center;color:#fff;font:700 17px "Inter",sans-serif}
