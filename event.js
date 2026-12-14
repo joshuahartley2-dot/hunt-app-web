@@ -415,5 +415,5 @@ async function scanQR(){
   })();
 }
 window.HuntEvent={install(a){ api=a; return V; },
-  tile(x,y,w,h,label,ic,onClick){ const c=tp(x,y,w,h,{button:true,center:true,label,onClick,seed:2026,cls:'ev-tile'}); c.innerHTML='<span class="ev-tile-in">'+icon(ic,24,2.2)+'<span class="tp-t" style="font-size:21px">'+esc(label)+'</span></span>'; return c; },icon,paperSVG,codeFrom,store:EventStore};
+  tile(x,y,w,h,label,ic,onClick){ const c=tp(x,y,w,h,{button:true,center:true,label,onClick,seed:2026,cls:'ev-tile'}); c.innerHTML='<span class="ev-tile-in">'+icon(ic,24,2.2)+'<span class="tp-t" style="font-size:21px">'+esc(label)+'</span></span>'; return c; },icon,paperSVG,codeFrom,store:EventStore,IC,ui:{tp,btn,title,bottomBtn,toast,esc,E}};
 })();

@@ -71,13 +71,14 @@ const VIEWS={
     rows.forEach((r,i)=>spot([28,126+i*77.4,346,67],r,noop));
     backBtn(P[1]);
   },
-  shop(){ const P=LAYOUT.shop; img(P[0]); backBtn(P[1]); },
+  shop(){ const P=LAYOUT.shop; if(window.HuntShop) HuntShop.renderShop(P[0]); else img(P[0]); backBtn(P[1]); },
   profile(){
     const P=LAYOUT.profile;
     stack(P,[2,6,7,8,9,10,11]);
     backBtn();
     pbtn(P[2],'Achievements',()=>open('achievements'));
     [7,8,6,9,10,11].forEach(i=>pbtn(P[i],'Hunt',()=>open('huntDetail')));
+    if(window.HuntShop) HuntShop.badge();
   },
   social(){
     const P=LAYOUT.social;
@@ -151,6 +152,11 @@ if(window.HuntEvent){
   Object.assign(VIEWS,HuntEvent.install({S,open,back,replace,backBtn:()=>backBtn(),get stage(){return stage;},
     rerender:()=>render(false),onLeave:f=>leaveFns.push(f),alive:()=>{const r=rid;return ()=>r===rid;}}));
 }
+// ---------- Shop, map character, exotic locations (shop.js) ----------
+if(window.HuntShop){
+  Object.assign(VIEWS,HuntShop.install({S,open,back,replace,backBtn:()=>backBtn(),get stage(){return stage;},
+    rerender:()=>render(false),onLeave:f=>leaveFns.push(f),alive:()=>{const r=rid;return ()=>r===rid;}}));
+}
 // ---------- fit to screen ----------
 // Standalone (Home Screen): fill the real screen, as the SwiftUI app does.
 // Browser (Safari with toolbars, desktop): show the app inside a 393 x 852 iPhone screen
@@ -198,7 +204,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // ---------- launch ----------
 const q=new URLSearchParams(location.search).get('s');
-const MAP={event:'event',settings:'settings',profile:'profile',social:'social',achievements:'achievements',hunt:'hunt',games:'hunt',challenge:'challenge',explore:'explore',shop:'shop',friends:'friends',messages:'messages',chat:'chat',huntDetail:'huntDetail',huntActive:'huntActive',postHunt:'postHunt',reviewHunt:'reviewHunt',explorePlace:'explorePlace',huntScroll:'hunt',exploreScroll:'explore'};
+const MAP={event:'event',gem:'gem',settings:'settings',profile:'profile',social:'social',achievements:'achievements',hunt:'hunt',games:'hunt',challenge:'challenge',explore:'explore',shop:'shop',friends:'friends',messages:'messages',chat:'chat',huntDetail:'huntDetail',huntActive:'huntActive',postHunt:'postHunt',reviewHunt:'reviewHunt',explorePlace:'explorePlace',huntScroll:'hunt',exploreScroll:'explore'};
 const jq=new URLSearchParams(location.search).get('join');
 if(jq&&VIEWS.evJoin){ S.screen='evJoin'; S.history=['home','hunt','event']; S.phist=[{},{},{}]; S.p={code:jq.toUpperCase()}; history.replaceState(null,'',location.pathname); }
 else if(q&&MAP[q]){ S.screen=MAP[q]; S.history=['home']; if(q==='huntScroll')S.huntShowsList=true; if(q==='exploreScroll')S.exploreShowsList=true; }

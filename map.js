@@ -101,8 +101,11 @@ function create(kind,stage,go){
   const mark=()=>{moved=true;};
   map.on('dragstart zoomstart',mark);
   map.on('moveend',()=>{ if(moved) saved[kind]={c:map.getCenter(),z:map.getZoom()}; });
+  // shop: equipped character replaces the dot, skateboard switch, exotic gem pins
+  const extra=window.HuntShop?HuntShop.attach({map,me,kind,go,stage,moved:()=>moved}):null;
   return {map,destroy(){
     const i=geo.listeners.indexOf(applyGeo); if(i>=0)geo.listeners.splice(i,1);
+    if(extra) extra.destroy();
     map.remove(); box.remove();
   }};
 }
