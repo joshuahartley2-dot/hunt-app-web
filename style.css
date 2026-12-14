@@ -178,3 +178,17 @@ body.framed #island{display:block;position:absolute;left:50%;background:#000;bor
 .gem-pin.locked .gem-b{filter:saturate(.55) brightness(.92)}
 .gem-lock{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#3B2412;border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .sh-pill[data-act="gopass"]{font-size:15px;padding:0 10px;gap:5px}
+
+.sh-demo-tag{font:700 12px "Inter",sans-serif;font-style:normal;background:rgba(255,255,255,.25);border:1.5px solid #fff;border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px}
+.sh-packn{display:flex;align-items:center;gap:8px;font:700 26px "Inter",sans-serif;color:#fff;text-shadow:0 1px 2.4px rgba(59,36,18,.55)}
+.sh-packs .sh-cc{gap:8px}
+.sh-ov{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center}
+.sh-sheet{position:relative}
+.sh-sheet>.tp-svg{position:absolute;left:0;top:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.sh-sc{padding:26px 28px;gap:12px;align-items:stretch}
+.sh-sh{font:700 26px "Inter",sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2.4px rgba(59,36,18,.55)}
+.sh-sp{display:flex;justify-content:center;align-items:center;gap:8px;font:700 20px "Inter",sans-serif;color:#fff;text-shadow:0 1px 2.4px rgba(59,36,18,.55);margin-top:-6px}
+.sh-pay{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border:0;border-radius:999px;font:700 20px "Inter",sans-serif;color:#fff;text-shadow:0 1px 2.4px rgba(59,36,18,.55);cursor:pointer;background:#C9A15A;appearance:none;-webkit-appearance:none}
+.sh-pay.stripe{background:#D8C6A0;box-shadow:inset 0 0 0 2px #B89B6C}
+.sh-pay:active{opacity:.85}
+.sh-sn{min-height:20px;text-align:center;font:700 15px "Inter",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(59,36,18,.5)}

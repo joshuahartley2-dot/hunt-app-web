@@ -2,7 +2,7 @@
 // Phone-only storage for now: everything goes through ShopStore; swap it for API calls later.
 (function(){
 'use strict';
-const CAP=1000, START=250, KEY='hunt.shop';
+const MAX_PRICE=1000, START=250, KEY='hunt.shop';
 // ---------------------------------------------------------------------------
 // Storage (localStorage). Replace load/save with a backend when there is one.
 // ---------------------------------------------------------------------------
@@ -13,15 +13,14 @@ const ShopStore={
 };
 let st=ShopStore.load();
 function commit(){ ShopStore.save(st); applyBg(); }
-// art drafts: option A (chibi) or B (classic); ?art=B previews option B
-const qa=new URLSearchParams(location.search).get('art');
-if(qa==='A'||qa==='B') localStorage['hunt.art']=qa;
-const ART=()=>localStorage['hunt.art']==='B'?'B':'A';
-const artURL=(who,ride)=>'img/shop/'+who+'-option'+ART()+(ride?'-skateboard':'')+'.webp';
+// character art (classic cartoon style)
+const artURL=(who,ride)=>'img/shop/'+who+'-optionB'+(ride?'-skateboard':'')+'.webp';
 // ---------------------------------------------------------------------------
 // Catalogue
 // ---------------------------------------------------------------------------
 const CHARS=[{id:'pirate',name:'Pirate',price:250},{id:'knight',name:'Knight',price:0,pass:true}];
+// Old coin packs from the original Shop screen (demo: no payment is taken)
+const PACKS=[{id:'p500',coins:500,usd:'$4.99'},{id:'p1200',coins:1200,usd:'$9.99'},{id:'p2500',coins:2500,usd:'$19.99'},{id:'p6500',coins:6500,usd:'$49.99'}];
 const VEHICLES=[{id:'skateboard',name:'Skateboard',price:250}];
 const BGS=[
   {id:'blue',name:'Classic Blue',color:'#114F93',price:0},
@@ -71,7 +70,7 @@ const gemCoins=g=>st.pass?Math.round(g.coins*1.5):g.coins;
 // Wallet + ownership
 // ---------------------------------------------------------------------------
 function owns(id){ if(id==='knight'||id==='gold') return !!st.pass; if(id==='blue') return true; return !!st.owned[id]; }
-function earn(n){ const before=st.coins; st.coins=Math.min(CAP,st.coins+n); commit(); return st.coins-before; }
+function earn(n){ st.coins+=n; commit(); return n; }
 function buy(id,price){
   if(owns(id)) return {ok:true};
   if(st.coins<price) return {ok:false,msg:'Not enough coins'};
@@ -100,6 +99,7 @@ function addIcons(){
     gem:'<path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M2 9h20M12 21 8 9l2-6M12 21l4-12-2-6"/>',
     skate:'<path d="M2 11.5c.8 1.6 1.9 2.3 3.5 2.3h13c1.6 0 2.7-.7 3.5-2.3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
     walk:'<circle cx="13.5" cy="4.2" r="2"/><path d="M12.5 8 11 14.5M11 14.5 8.5 21M11 14.5l3 2.8.8 3.7M12.3 9.2 8 11.2l-1 3M12.3 9.2l2.4 3.3 3.3 1"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
     coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>'
   });
 }
@@ -113,15 +113,12 @@ function renderShop(p0){
   const bal=E('div','sh-bal','<img src="img/shop/coin.webp" alt="" draggable="false"><span data-bal></span>');
   bal.setAttribute('aria-label','Coins'); stage.appendChild(bal);
   const sc=E('div','sh-scroll'); stage.appendChild(sc);
-  let armed=null, armT=0;
-  function arm(key){ armed=key; clearTimeout(armT); armT=setTimeout(()=>{armed=null;draw();},3000); }
   function pill(label,opts){ opts=opts||{}; return '<button class="sh-pill'+(opts.gold?' gold':'')+'" data-act="'+opts.act+'" data-id="'+opts.id+'"'+(opts.aria?' aria-label="'+esc(opts.aria)+'"':'')+'>'+(opts.icon?ic(opts.icon,17,2.4):'')+'<span>'+esc(label)+'</span></button>'; }
   function pricePill(item,kind){
     const id=item.id;
     if(item.pass&&!st.pass) return pill(kind==='bg'?'Pass':'Exotic Pass',{act:'gopass',id,icon:'lock',aria:item.name+': needs Exotic Pass'});
     if(!owns(id)){
-      if(armed===id) return pill('Buy?',{act:'buy',id,gold:true,aria:'Confirm buy '+item.name});
-      return pill(String(item.price),{act:'arm',id,icon:'coin',aria:'Buy '+item.name+' for '+item.price+' coins'});
+      return pill(String(item.price),{act:'pay',id,icon:'coin',aria:'Buy '+item.name+' for '+item.price+' coins'});
     }
     if(kind==='char') return st.char===id?pill('Equipped',{act:'unequip',id,gold:true,icon:'check',aria:item.name+' equipped'}):pill('Equip',{act:'equip',id,aria:'Equip '+item.name});
     if(kind==='vehicle') return pill('Owned',{act:'none',id,gold:true,icon:'check',aria:item.name+' owned'});
@@ -131,7 +128,9 @@ function renderShop(p0){
   function draw(){
     const top=sc.scrollTop;
     bal.querySelector('[data-bal]').textContent=st.coins.toLocaleString('en-US');
-    let h='<div class="sh-sec">Characters</div><div class="sh-grid two">';
+    let h='<div class="sh-sec">Coins <em class="sh-demo-tag">demo</em></div><div class="sh-grid two sh-packs">';
+    PACKS.forEach((k,i)=>{ h+=card(172,138,870+i,'<div class="sh-packn">'+ic('coin',22,2.2)+'<span>'+k.coins.toLocaleString('en-US')+'</span></div><button class="sh-pill" data-act="pack" data-id="'+k.id+'" aria-label="Coin pack '+k.coins+' coins '+k.usd+' (demo)"><span>'+k.usd+'</span></button><div class="sh-note">Demo, no payment</div>','pack-'+k.id); });
+    h+='</div><div class="sh-sec">Characters</div><div class="sh-grid two">';
     CHARS.forEach((c,i)=>{ h+=card(172,214,880+i,(c.pass?'<i class="sh-ex" title="Exotic Pass">'+ic('crown',16,2.2)+'</i>':'')+'<img class="sh-art" src="'+artURL(c.id)+'" alt="'+c.name+'" draggable="false"><div class="sh-name">'+c.name+'</div>'+pricePill(c,'char'),'char-'+c.id); });
     h+='</div><div class="sh-sec">Vehicles</div><div class="sh-grid two">';
     VEHICLES.forEach((v,i)=>{ h+=card(172,214,890+i,'<img class="sh-art" src="img/shop/skateboard.webp" alt="'+v.name+'" draggable="false"><div class="sh-name">'+v.name+'</div>'+pricePill(v,'vehicle'),'veh-'+v.id); });
@@ -149,8 +148,8 @@ function renderShop(p0){
   sc.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]'); if(!b)return;
     const act=b.dataset.act,id=b.dataset.id,item=CHARS.concat(VEHICLES,BGS).find(x=>x.id===id);
-    if(act==='arm'){ arm(id); }
-    else if(act==='buy'){ armed=null; const r=buy(id,item.price); if(!r.ok) UI.toast(r.msg); else{ UI.toast(item.name+' unlocked'); if(CHARS.includes(item)) st.char=id; if(BGS.includes(item)) st.bg=id; commit(); } }
+    if(act==='pay'){ paySheet(item,()=>{ draw(); }); return; }
+    else if(act==='pack'){ const k=PACKS.find(x=>x.id===id); earn(k.coins); UI.toast('Demo: +'+k.coins.toLocaleString('en-US')+' coins, no payment taken'); }
     else if(act==='equip'){ st.char=id; commit(); }
     else if(act==='unequip'){ st.char=null; commit(); }
     else if(act==='apply'){ st.bg=id; commit(); }
@@ -160,6 +159,25 @@ function renderShop(p0){
     else return;
     draw();
   });
+  // one tap on an item opens the pay choice
+  function paySheet(item,done){
+    const kind=CHARS.includes(item)?'char':BGS.includes(item)?'bg':'veh';
+    const ov=E('div','sh-ov'); ov.innerHTML='<div class="sh-sheet" style="width:330px;height:272px">'+HuntEvent.paperSVG(330,272,'tan',955)+'<div class="tp-c sh-sc"><div class="sh-sh">'+esc(item.name)+'</div><div class="sh-sp">'+ic('coin',20,2.2)+'<span>'+item.price+'</span></div>'+
+      '<button class="sh-pay coins" data-p="coins" aria-label="Pay with coins">'+ic('coin',22,2.2)+'<span>Pay with coins</span></button>'+
+      '<button class="sh-pay stripe" data-p="stripe" aria-label="Stripe link">'+ic('link',22,2.2)+'<span>Stripe link</span></button>'+
+      '<div class="sh-sn" data-note></div></div></div>';
+    stage.appendChild(ov);
+    const close=()=>ov.remove();
+    ov.addEventListener('click',e=>{
+      if(e.target===ov){ close(); return; }
+      const b=e.target.closest('[data-p]'); if(!b) return;
+      if(b.dataset.p==='stripe'){ ov.querySelector('[data-note]').textContent='Demo: real payments coming soon'; return; }
+      const r=buy(item.id,item.price);
+      if(!r.ok){ ov.querySelector('[data-note]').textContent='Not enough coins'; return; }
+      if(kind==='char') st.char=item.id; if(kind==='bg') st.bg=item.id; commit(); close(); UI.toast(item.name+' unlocked'); done();
+    });
+    api.onLeave(close);
+  }
   draw();
   if(api.S.p&&api.S.p.to==='pass'){ sc.scrollTop=sc.querySelector('#sh-pass').offsetTop-6; api.S.p.to=null; }
   api.onLeave(()=>clearTimeout(armT));
@@ -174,11 +192,10 @@ function canRide(){ return avatarOn()&&owns('skateboard'); }
 function attach(ctx){
   const {map,me,kind}=ctx, cleanup=[];
   // exotic gems on Explore
-  if(kind==='explore'){
+  if(kind==='explore'&&st.pass){
     GEMS.forEach(g=>{
-      const locked=!st.pass;
-      const icon=L.divIcon({className:'gem-pin'+(locked?' locked':''),iconSize:[42,42],iconAnchor:[21,21],
-        html:'<button type="button" class="gem-b" aria-label="'+esc(g.name)+(locked?' (locked)':'')+'">'+ic('gem',20,2.2)+'</button>'+(locked?'<i class="gem-lock">'+ic('lock',11,2.8)+'</i>':'')});
+      const icon=L.divIcon({className:'gem-pin',iconSize:[42,42],iconAnchor:[21,21],
+        html:'<button type="button" class="gem-b" aria-label="'+esc(g.name)+'">'+ic('gem',20,2.2)+'</button>'});
       const mk=L.marker([g.lat,g.lng],{icon,keyboard:false,zIndexOffset:200}).addTo(map);
       mk.on('click',()=>ctx.go('gem',{gem:g.id}));
     });
@@ -224,23 +241,23 @@ function attach(ctx){
 // Exotic location page
 // ---------------------------------------------------------------------------
 function gemView(){
-  const g=GEMS.find(x=>x.id===(api.S.p||{}).gem)||GEMS[0], locked=!st.pass, visited=!!st.visited[g.id];
+  if(!st.pass){ api.replace('shop'); return; }
+  const g=GEMS.find(x=>x.id===(api.S.p||{}).gem)||GEMS[0], visited=!!st.visited[g.id];
   api.backBtn();
   const t=UI.tp(79,50.33,314.67,56.67,{seed:4243}); const fs=Math.min(28,Math.floor(272/(g.name.length*0.6)));
   t.innerHTML='<div class="ev-title" style="font-size:'+fs+'px">'+esc(g.name)+'</div>';
   const mc=UI.tp(6.33,109.33,389.33,247.67,{seed:6161}); mc.classList.add('ev-mapwrap');
   const m=E('div','livemap ev-map'); mc.appendChild(m);
   const map=HuntMap.base(m,[g.lat,g.lng],14);
-  L.marker([g.lat,g.lng],{icon:L.divIcon({className:'gem-pin'+(locked?' locked':''),iconSize:[42,42],iconAnchor:[21,21],html:'<div class="gem-b">'+ic('gem',20,2.2)+'</div>'+(locked?'<i class="gem-lock">'+ic('lock',11,2.8)+'</i>':'')}),interactive:false}).addTo(map);
+  L.marker([g.lat,g.lng],{icon:L.divIcon({className:'gem-pin',iconSize:[42,42],iconAnchor:[21,21],html:'<div class="gem-b">'+ic('gem',20,2.2)+'</div>'}),interactive:false}).addTo(map);
   api.onLeave(()=>map.remove());
   const pos=HuntMap.geo().pos, dist=pos?(L.latLng(pos).distanceTo([g.lat,g.lng])/1609.34):null;
   const tile=(x,seed,icn,big,small,lbl)=>{ const c=UI.tp(x,359.33,127,96,{seed,center:true}); c.classList.add('sh-tile'); c.innerHTML=ic(icn,26,2)+'<div class="sh-tb">'+big+'</div><div class="sh-ts">'+small+'</div>'; if(lbl)c.parentNode.setAttribute('aria-label',lbl); return c; };
-  tile(8,7101,'coin','+'+gemCoins(g),st.pass?'Coins +50%':'Coins','coins '+gemCoins(g)).parentNode.dataset.coins=gemCoins(g);
+  tile(8,7101,'coin','+'+gemCoins(g),'Coins +50%','coins '+gemCoins(g)).parentNode.dataset.coins=gemCoins(g);
   tile(137.5,7102,'pin',dist!=null?(dist<10?dist.toFixed(1):Math.round(dist))+' mi':'—',g.town);
-  tile(267,7103,locked?'lock':'gem',locked?'Locked':'Exotic',locked?'Exotic Pass':'Pass unlocked');
+  tile(267,7103,'gem','Exotic','Pass unlocked');
   const d=UI.tp(6,458.67,389.33,295.33,{seed:7201});
-  d.innerHTML='<div class="ev-h">'+(locked?'Exotic location':'About')+'</div><div class="sh-desc">'+esc(g.desc)+'</div><div class="sh-acc">'+ic('pin',16,2.4)+'<span>'+esc(g.access)+'</span></div>';
-  if(locked){ UI.btn(8.67,755.67,387,101.33,'Unlock with Exotic Pass',()=>api.open('shop',{to:'pass'}),{fs:24,icon:'lock',isz:26,seed:777}); return; }
+  d.innerHTML='<div class="ev-h">'+'About'+'</div><div class="sh-desc">'+esc(g.desc)+'</div><div class="sh-acc">'+ic('pin',16,2.4)+'<span>'+esc(g.access)+'</span></div>';
   if(visited){ UI.bottomBtn('Checked in',()=>UI.toast('Already checked in here'),'check'); return; }
   UI.bottomBtn('Check In',()=>{
     const live=api.alive();
@@ -248,9 +265,9 @@ function gemView(){
     navigator.geolocation.getCurrentPosition(p=>{
       if(!live())return;
       const m2=L.latLng(p.coords.latitude,p.coords.longitude).distanceTo([g.lat,g.lng]);
-      if(m2>300){ UI.toast('Get closer to check in ('+(m2/1609.34).toFixed(1)+' mi away)'); return; }
+      if(m2>100){ UI.toast('Get within 100 m to check in ('+Math.round(m2)+' m away)'); return; }
       const want=gemCoins(g), got=earn(want); st.visited[g.id]=Date.now(); commit();
-      api.rerender(); UI.toast(got<want?'+'+got+' coins (1,000 max)':'+'+got+' coins');
+      api.rerender(); UI.toast('+'+got+' coins');
     },()=>{ if(live()) UI.toast('Turn on location to check in'); },{enableHighAccuracy:true,timeout:10000,maximumAge:15000});
   },'pin');
 }
@@ -263,7 +280,7 @@ function badge(){
 window.HuntShop={
   install(a){ api=a; UI=HuntEvent.ui; addIcons(); return {gem:gemView}; },
   renderShop, attach, badge,
-  state:()=>st, store:ShopStore, GEMS, CAP,
+  state:()=>st, store:ShopStore, GEMS, MAX_PRICE, PACKS,
   reload(){ st=ShopStore.load(); applyBg(); }
 };
 })();
