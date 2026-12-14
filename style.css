@@ -30,6 +30,7 @@ body.framed #island{display:block;position:absolute;left:50%;background:#000;bor
 .livemap .leaflet-tile{max-width:none!important;image-rendering:auto}
 .livemap canvas.leaflet-tile{width:257px!important;height:257px!important}   /* 1px overlap hides hairline gaps between tiles */
 .livemap .leaflet-control-attribution{background:rgba(240,219,183,.78);color:#5a4a2e;font-size:7px;line-height:1.35;padding:0 4px;margin:0 12px 29px 0;border-radius:3px 0 0 3px}
+.livemap[data-look] .leaflet-control-attribution{margin:0 90px 27px 0;max-width:200px;white-space:normal;border-radius:3px}
 .livemap .leaflet-control-attribution a{color:#5a4a2e;text-decoration:none}
 .livemap .hunt-pin{background:none;border:0;cursor:pointer}
 .livemap .pinbtn{display:block;padding:0;margin:0;border:0;background:none;cursor:pointer;appearance:none;-webkit-appearance:none}
@@ -192,3 +193,13 @@ body.framed #island{display:block;position:absolute;left:50%;background:#000;bor
 .sh-pay.stripe{background:#D8C6A0;box-shadow:inset 0 0 0 2px #B89B6C}
 .sh-pay:active{opacity:.85}
 .sh-sn{min-height:20px;text-align:center;font:700 15px "Inter",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(59,36,18,.5)}
+
+/* ---------- map looks ---------- */
+.tp.look-btn,.tp.look-opt{z-index:6}
+.look-btn .tp-c{padding:0}
+.look-opt .tp-c{padding:6px 14px;align-items:center;gap:9px}
+.look-dim{position:absolute;inset:0;z-index:5}
+.livemap .deco{background:none;border:0;pointer-events:none}
+.livemap .deco img{width:100%;height:100%;display:block;-webkit-user-drag:none}
+.livemap[data-look="satellite"]{background:#0d1a24}
+.livemap[data-look="parchment"]{background:#BAA67A}
